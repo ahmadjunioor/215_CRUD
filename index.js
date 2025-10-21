@@ -39,3 +39,47 @@ app.get('/biodata', (req, res) => {
     res.json(results);
   });
 });
+
+app.post('/api/mahasiswa', (req, res) => {
+    const { nama, nim, kelas, prodi } = req.body;
+
+    if (!nama || !nim || !kelas || !prodi) {
+        return res.status(400).json({massage:'nama, nim, kelas, and prodi wajib diisi'});
+    }
+
+    db.query('INSERT INTO mahasiswa (nama, nim, kelas, prodi) VALUES (?, ?, ?, ?)', 
+        [nama, nim, kelas, prodi], (err, result) => {
+        if (err) {
+            console.error('Error inserting data:', err.stack);
+            return res.status(500).json({massage:'Error inserting data'});
+        }   
+        res.status(201).json({massage:'Data mahasiswa berhasil ditambahkan', id: result.insertId});
+    });
+}); 
+
+app.put('/api/mahasiswa/:id', (req, res) => {
+    const userId = req.params.id;
+    const { nama, nim, kelas, prodi } = req.body;
+    db.query('UPDATE mahasiswa SET nama = ?, nim = ?, kelas = ?, prodi = ? WHERE id = ?', 
+    [nama, nim, kelas, prodi, userId], (err, result) => {
+        if (err) {      
+                console.error(err);
+                return res.status(500).json({massage:'Error updating data'});
+        }           
+        res.json({massage:'Data mahasiswa berhasil diupdate'});
+    }                       
+    );              
+});
+
+app.delete('/api/mahasiswa/:id', (req, res) => {
+    const userId = req.params.id;       
+    db.query('DELETE FROM mahasiswa WHERE id = ?', [userId], (err, result) => {
+        if (err) {      
+                console.error(err);
+                return res.status(500).json({massage:'Database error'});
+        }                   
+        res.json({massage:'Data mahasiswa berhasil dihapus'});
+    }       
+    );
+
+});
